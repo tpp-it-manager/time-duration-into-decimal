@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Time to Decimal Hours</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial;line-height:1.4}
+    body{display:flex;align-items:center;justify-content:center;padding:28px;background:#f6f7fb}
+    .card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 6px 20px rgba(40,45,60,0.08);width:100%;max-width:400px;text-align:center}
+    label{display:block;font-weight:600;margin-bottom:6px}
+    input[type="number"]{padding:10px;border-radius:8px;border:1px solid #e1e5ee;width:100%;text-align:center;font-size:1.1em}
+    .row{display:flex;gap:12px;margin-bottom:12px}
+    .result{background:#0f172a;color:#fff;padding:12px;border-radius:8px;margin-top:14px}
+    button{background:#2563eb;color:#fff;border:0;padding:8px 14px;border-radius:8px;font-weight:600;margin-top:10px;cursor:pointer}
+    .secondary{background:#e2e8f0;color:#0f172a}
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>Duration → Decimal Hours</h1>
+    <form id="timeForm">
+      <div class="row">
+        <div style="flex:1">
+          <label for="hours">Hours</label>
+          <input id="hours" type="number" min="0" step="1" value="0" />
+        </div>
+        <div style="flex:1">
+          <label for="minutes">Minutes</label>
+          <input id="minutes" type="number" min="0" max="59" step="1" value="0" />
+        </div>
+        <div style="flex:1">
+          <label for="seconds">Seconds</label>
+          <input id="seconds" type="number" min="0" max="59" step="1" value="0" />
+        </div>
+      </div>
+    </form>
+    <div id="output" class="result" aria-live="polite" style="display:none">
+      <div><strong>Decimal hours:</strong> <span id="decimal">—</span></div>
+      <button id="copyBtn" type="button">Copy to Clipboard</button>
+      <button id="clearBtn" type="button" class="secondary">Clear</button>
+    </div>
+  </main>
+
+  <script>
+  (function(){
+    const hoursInput = document.getElementById('hours');
+    const minutesInput = document.getElementById('minutes');
+    const secondsInput = document.getElementById('seconds');
+    const output = document.getElementById('output');
+    const decimalEl = document.getElementById('decimal');
+    const copyBtn = document.getElementById('copyBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    function recalc(){
+      const h = parseFloat(hoursInput.value)||0;
+      const m = parseFloat(minutesInput.value)||0;
+      const s = parseFloat(secondsInput.value)||0;
+
+      if(m < 0 || m >= 60 || s < 0 || s >= 60 || h < 0){
+        decimalEl.textContent = 'Invalid input';
+        output.style.display = 'block';
+        return;
+      }
+
+      const decimal = h + m/60 + s/3600;
+      decimalEl.textContent = decimal.toFixed(4).replace(/\.0+$/, '');
+      output.style.display = 'block';
+    }
+
+    [hoursInput, minutesInput, secondsInput].forEach(el => {
+      el.addEventListener('input', recalc);
+    });
+
+    copyBtn.addEventListener('click', async function(){
+      const text = decimalEl.textContent || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(()=> copyBtn.textContent = 'Copy to Clipboard', 1200);
+      } catch (err) {
+        alert('Failed to copy: ' + err);
+      }
+    });
+
+    clearBtn.addEventListener('click', function(){
+      hoursInput.value = 0;
+      minutesInput.value = 0;
+      secondsInput.value = 0;
+      decimalEl.textContent = '—';
+      output.style.display = 'none';
+    });
+
+    recalc(); // initial calculation
+  })();
+  </script>
+</body>
+</html>
